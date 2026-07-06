@@ -1,0 +1,317 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Goa Car Rental - Home</title>
+    <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #FF0000;
+            --primary-hover: #CC0000;
+            --secondary: #065FD4;
+            --neutral: #606060;
+            --background: #FFFFFF;
+            --surface: #F2F2F2;
+            --text-primary: #0F0F0F;
+            --text-secondary: #606060;
+            --border: #E5E5E5;
+        }
+
+        * { box-sizing: border-box; }
+
+        body {
+            font-family: 'Roboto', sans-serif;
+            margin: 0;
+            padding: 0;
+            color: var(--text-primary);
+            background: var(--background);
+        }
+
+        /* Top Navigation */
+        header {
+            position: sticky;
+            top: 0;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            height: 56px;
+            padding: 0 16px;
+            background: var(--background);
+            box-shadow: 0 1px 2px rgba(0,0,0,0.1); /* Level 1 elevation */
+            z-index: 100;
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            font-weight: 700;
+            font-size: 20px;
+            letter-spacing: -0.5px;
+            text-decoration: none;
+            color: var(--text-primary);
+        }
+        .brand span { color: var(--primary); margin-right: 4px; }
+
+        .search-container {
+            display: flex;
+            flex: 1;
+            max-width: 600px;
+            margin: 0 40px;
+        }
+        
+        .search-container form {
+            display: flex;
+            width: 100%;
+        }
+
+        .search-input {
+            flex: 1;
+            height: 40px;
+            padding: 0 16px;
+            border: 1px solid var(--border);
+            border-right: none;
+            border-radius: 40px 0 0 40px;
+            font-family: inherit;
+            font-size: 16px;
+            outline: none;
+        }
+
+        .search-input:focus {
+            border: 1px solid var(--secondary);
+            margin-left: -1px; /* prevent layout shift */
+        }
+
+        .search-btn {
+            width: 64px;
+            height: 40px;
+            background: #F8F8F8;
+            border: 1px solid var(--border);
+            border-radius: 0 40px 40px 0;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .search-btn:hover { background: var(--surface); }
+        .search-btn svg { width: 20px; height: 20px; fill: var(--text-secondary); }
+
+        .header-actions { display: flex; align-items: center; gap: 16px; }
+
+        .logout-btn {
+            text-decoration: none;
+            color: var(--secondary);
+            font-weight: 500;
+            font-size: 14px;
+            border: 1px solid var(--border);
+            padding: 8px 16px;
+            border-radius: 9999px;
+            transition: background 0.2s;
+        }
+        .logout-btn:hover { background: #e8f0fe; border-color: transparent; }
+
+        /* Chips Bar */
+        .chip-bar {
+            position: sticky;
+            top: 56px;
+            background: var(--background);
+            padding: 12px 24px;
+            display: flex;
+            gap: 12px;
+            border-bottom: 1px solid var(--border);
+            z-index: 90;
+            overflow-x: auto;
+        }
+        .chip-bar::-webkit-scrollbar { display: none; }
+        
+        .chip {
+            background: var(--surface);
+            color: var(--text-primary);
+            padding: 8px 12px;
+            border-radius: 9999px;
+            font-size: 14px;
+            font-weight: 500;
+            text-decoration: none;
+            white-space: nowrap;
+            transition: background 0.2s;
+            border: none;
+            cursor: pointer;
+        }
+        .chip:hover { background: #E5E5E5; }
+        
+        .chip.active {
+            background: var(--text-primary);
+            color: var(--background);
+        }
+
+        /* Video/Car Grid */
+        .main-content {
+            padding: 24px;
+            max-width: 2200px;
+            margin: 0 auto;
+        }
+        
+        .fleet-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+            gap: 40px 16px;
+        }
+
+        .car-card {
+            display: flex;
+            flex-direction: column;
+            text-decoration: none;
+            cursor: pointer;
+        }
+
+        .thumbnail-container {
+            position: relative;
+            width: 100%;
+            padding-top: 56.25%; /* 16:9 Aspect Ratio */
+            background: var(--surface);
+            border-radius: 12px;
+            margin-bottom: 12px;
+            overflow: hidden;
+            border: 1px solid var(--border); /* Flat design preference */
+        }
+        
+        .thumbnail-img {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            background: #E5E5E5; /* Placeholder */
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--text-secondary);
+            font-weight: 500;
+            font-size: 24px;
+        }
+
+        .price-badge {
+            position: absolute;
+            bottom: 8px;
+            right: 8px;
+            background: rgba(0,0,0,0.8);
+            color: #FFFFFF;
+            padding: 4px 8px;
+            border-radius: 4px;
+            font-size: 12px;
+            font-weight: 500;
+            letter-spacing: 0.5px;
+        }
+
+        .car-details {
+            display: flex;
+            gap: 12px;
+        }
+
+        .avatar {
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            background: var(--text-primary);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: 700;
+            flex-shrink: 0;
+        }
+
+        .metadata { display: flex; flex-direction: column; }
+
+        .car-title {
+            font-size: 16px;
+            font-weight: 500;
+            color: var(--text-primary);
+            margin: 0 0 4px 0;
+            display: -webkit-box;
+            -webkit-line-clamp: 2;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            line-height: 22px;
+        }
+
+        .meta-text {
+            font-size: 14px;
+            color: var(--text-secondary);
+            margin: 0;
+            line-height: 20px;
+        }
+
+        .alert {
+            padding: 12px 16px;
+            margin: 16px 24px;
+            border-radius: 4px;
+            font-size: 14px;
+            font-weight: 500;
+        }
+        .alert-success { background: rgba(43, 166, 64, 0.1); color: var(--success); }
+    </style>
+</head>
+<body>
+
+    <header>
+        <a href="/customer/dashboard" class="brand">
+            <span>▶</span> Broadcast Rentals
+        </a>
+        
+        <div class="search-container">
+            <form action="/customer/dashboard" method="GET">
+                <input type="text" name="make" class="search-input" placeholder="Search brands (e.g. Maruti)" th:value="${param.make}" />
+                <button type="submit" class="search-btn">
+                    <svg viewBox="0 0 24 24"><path d="M15.5 14h-.79l-.28-.27A6.471 6.471 0 0 0 16 9.5 6.5 6.5 0 1 0 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z"></path></svg>
+                </button>
+            </form>
+        </div>
+
+        <div class="header-actions">
+            <a href="/logout" class="logout-btn">Sign Out</a>
+        </div>
+    </header>
+
+    <div class="chip-bar">
+        <a href="/customer/dashboard" class="chip" th:classappend="${param.transmission == null} ? 'active' : ''">All</a>
+        <a href="/customer/dashboard?transmission=Automatic" class="chip" th:classappend="${param.transmission != null and param.transmission[0] == 'Automatic'} ? 'active' : ''">Automatic</a>
+        <a href="/customer/dashboard?transmission=Manual" class="chip" th:classappend="${param.transmission != null and param.transmission[0] == 'Manual'} ? 'active' : ''">Manual</a>
+    </div>
+
+    <div th:if="${param.success}" class="alert alert-success" th:text="${param.success}"></div>
+
+    <main class="main-content">
+        <div class="fleet-grid">
+            
+            <a th:href="@{/customer/checkout(carRegNo=${car.carRegNo})}" class="car-card" th:each="car : ${fleet}">
+                <div class="thumbnail-container">
+                    <!-- Image Placeholder -->
+                    <div class="thumbnail-img" th:text="${#strings.substring(car.make, 0, 1)}"></div>
+                    <div class="price-badge" th:text="'₹' + ${car.pricePerDay} + '/day'">₹500/day</div>
+                </div>
+                
+                <div class="car-details">
+                    <!-- Channel Avatar Placeholder -->
+                    <div class="avatar" th:text="${#strings.substring(car.make, 0, 1)}">M</div>
+                    <div class="metadata">
+                        <h3 class="car-title" th:text="${car.make + ' ' + car.model}">Maruti Swift</h3>
+                        <p class="meta-text" th:text="${car.transmission}">Automatic</p>
+                        <p class="meta-text" style="font-size: 12px; margin-top: 2px;">Premium Fleet • Available Now</p>
+                    </div>
+                </div>
+            </a>
+
+            <div th:if="${fleet.empty}" style="grid-column: 1 / -1; text-align: center; padding: 40px; color: var(--text-secondary);">
+                <h3>No cars found.</h3>
+                <p>Try searching for something else.</p>
+            </div>
+
+        </div>
+    </main>
+
+</body>
+</html>

@@ -1,0 +1,3 @@
+john_goa,pass123,John Fernandes
+priya_99,goa2026,Priya Naikcarnot_iit,$2a$10$Y7mjHTm.d/evjkMpVTJb..ooP.CYo4oI2lK9JWABzW0s8sbX2RBo2,carnot research
+gunneetsingh27,$2a$10$OxBeeieezMmOn73wBhvpSear1d9oXj9qeH1MtEz5nQ9W7POuqTC.O,GUNNEET SINGH

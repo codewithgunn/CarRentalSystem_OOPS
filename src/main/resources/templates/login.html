@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Goa Car Rental - Gateway</title>
+    <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #FF0000;
+            --primary-hover: #CC0000;
+            --secondary: #065FD4;
+            --neutral: #606060;
+            --background: #FFFFFF;
+            --surface: #F2F2F2;
+            --text-primary: #0F0F0F;
+            --text-secondary: #606060;
+            --border: #E5E5E5;
+            --success: #2BA640;
+            --error: #FF0000;
+        }
+
+        * { box-sizing: border-box; }
+
+        body { 
+            background: var(--background);
+            color: var(--text-primary); 
+            font-family: 'Roboto', sans-serif; 
+            margin: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 450px;
+            padding: 40px;
+            background: var(--background);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            box-shadow: 0 4px 32px rgba(0,0,0,0.05); /* Very light shadow just to lift from white bg */
+        }
+        
+        .header {
+            text-align: center;
+            margin-bottom: 32px;
+        }
+
+        .header h1 {
+            font-size: 24px;
+            font-weight: 700;
+            line-height: 32px;
+            margin: 0 0 8px 0;
+            color: var(--text-primary);
+        }
+        
+        .header h1 span { color: var(--primary); }
+
+        .header p {
+            font-size: 14px;
+            color: var(--text-secondary);
+            margin: 0;
+        }
+
+        .form-group {
+            margin-bottom: 16px;
+        }
+
+        .form-label {
+            display: block;
+            font-size: 12px;
+            font-weight: 500;
+            line-height: 16px;
+            letter-spacing: 0.02em;
+            color: var(--text-secondary);
+            margin-bottom: 8px;
+        }
+
+        .form-control { 
+            width: 100%;
+            height: 40px;
+            background: var(--surface);
+            border: none; 
+            border-bottom: 1px solid transparent;
+            color: var(--text-primary); 
+            font-family: 'Roboto', sans-serif;
+            font-size: 14px;
+            padding: 0 16px;
+            border-radius: 4px 4px 0 0;
+            transition: all 0.2s;
+        }
+
+        .form-control:focus { 
+            outline: none;
+            border-bottom: 1px solid var(--text-primary);
+            background: #E9E9E9;
+        }
+
+        .btn-primary {
+            width: 100%;
+            height: 36px;
+            background: var(--primary);
+            color: #FFFFFF;
+            border: none;
+            border-radius: 9999px;
+            font-family: 'Roboto', sans-serif;
+            font-size: 14px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: background 0.2s;
+            margin-top: 16px;
+            margin-bottom: 24px;
+        }
+        
+        .btn-primary:hover {
+            background: var(--primary-hover);
+        }
+
+        .toggle-section {
+            text-align: center;
+            font-size: 14px;
+            color: var(--text-secondary);
+        }
+
+        .toggle-text {
+            color: var(--secondary);
+            font-weight: 500;
+            cursor: pointer;
+            text-decoration: none;
+        }
+
+        .toggle-text:hover {
+            text-decoration: underline;
+        }
+
+        .alert {
+            padding: 12px 16px;
+            border-radius: 4px;
+            font-size: 12px;
+            font-weight: 500;
+            margin-bottom: 24px;
+            text-align: center;
+        }
+
+        .alert-error {
+            background: rgba(255, 0, 0, 0.1);
+            color: var(--error);
+        }
+
+        .alert-success {
+            background: rgba(43, 166, 64, 0.1);
+            color: var(--success);
+        }
+        
+        .fade-transition {
+            transition: opacity 0.3s ease;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container fade-transition" id="formContainer">
+        
+        <div class="header">
+            <h1>GOA <span>RENTALS</span></h1>
+            <p>Sign in to continue</p>
+        </div>
+
+        <!-- Error and Success Messages -->
+        <div th:if="${param.error}" class="alert alert-error">Invalid username or password.</div>
+        <div th:if="${param.logout}" class="alert alert-success">You have been logged out.</div>
+        <div th:if="${success}" class="alert alert-success" th:text="${success}"></div>
+        <div th:if="${error}" class="alert alert-error" th:text="${error}"></div>
+
+        <!-- Login Form -->
+        <form id="loginForm" action="/login" method="POST">
+            <div class="form-group">
+                <label class="form-label">USERNAME</label>
+                <input type="text" name="username" class="form-control" placeholder="john_goa" required />
+            </div>
+            <div class="form-group">
+                <label class="form-label">PASSWORD</label>
+                <input type="password" name="password" class="form-control" placeholder="••••••••" required />
+            </div>
+            <button type="submit" class="btn-primary">Sign In</button>
+            <div class="toggle-section">
+                <span>New to Goa Rentals?</span> 
+                <span class="toggle-text" onclick="toggleForms()">Create Account</span>
+            </div>
+        </form>
+
+        <!-- Registration Form (Hidden by default) -->
+        <form id="registerForm" action="/register" method="POST" style="display: none;">
+            <div class="form-group">
+                <label class="form-label">FULL NAME</label>
+                <input type="text" name="fullName" class="form-control" placeholder="John Doe" required />
+            </div>
+            <div class="form-group">
+                <label class="form-label">USERNAME</label>
+                <input type="text" name="username" class="form-control" placeholder="john_goa" required />
+            </div>
+            <div class="form-group">
+                <label class="form-label">PASSWORD</label>
+                <input type="password" name="password" class="form-control" placeholder="••••••••" required />
+            </div>
+            <button type="submit" class="btn-primary">Join Now</button>
+            <div class="toggle-section">
+                <span>Already have an account?</span> 
+                <span class="toggle-text" onclick="toggleForms()">Sign In</span>
+            </div>
+        </form>
+
+    </div>
+
+    <script>
+        function toggleForms() {
+            const login = document.getElementById('loginForm');
+            const register = document.getElementById('registerForm');
+            const container = document.getElementById('formContainer');
+            
+            container.style.opacity = '0';
+            
+            setTimeout(() => {
+                if(login.style.display === 'none') {
+                    login.style.display = 'block';
+                    register.style.display = 'none';
+                    document.querySelector('.header p').innerText = "Sign in to continue";
+                } else {
+                    login.style.display = 'none';
+                    register.style.display = 'block';
+                    document.querySelector('.header p').innerText = "Create a new account";
+                }
+                container.style.opacity = '1';
+            }, 300);
+        }
+    </script>
+</body>
+</html>

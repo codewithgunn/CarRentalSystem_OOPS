@@ -1,0 +1,338 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Goa Car Rental - Secure Checkout</title>
+    
+    <!-- Flatpickr Datepicker -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css">
+    
+    <!-- Red Broadcast Font -->
+    <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
+    
+    <style>
+        :root {
+            --primary: #FF0000;
+            --primary-hover: #CC0000;
+            --secondary: #065FD4;
+            --neutral: #606060;
+            --background: #FFFFFF;
+            --surface: #F2F2F2;
+            --text-primary: #0F0F0F;
+            --text-secondary: #606060;
+            --border: #E5E5E5;
+        }
+
+        body {
+            font-family: 'Roboto', sans-serif;
+            margin: 0;
+            min-height: 100vh;
+            color: var(--text-primary);
+            background: var(--background);
+        }
+
+        /* Top Navigation */
+        header {
+            position: sticky;
+            top: 0;
+            display: flex;
+            align-items: center;
+            height: 56px;
+            padding: 0 16px;
+            background: var(--background);
+            box-shadow: 0 1px 2px rgba(0,0,0,0.1);
+            z-index: 100;
+        }
+
+        .header-link {
+            color: var(--text-primary);
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            font-weight: 500;
+            font-size: 16px;
+        }
+        .header-link span { color: var(--primary); margin-right: 8px; font-weight: bold; }
+
+        .container {
+            max-width: 1000px;
+            margin: 40px auto;
+            padding: 0 24px;
+        }
+        
+        .checkout-grid {
+            display: grid;
+            grid-template-columns: 1.2fr 1fr;
+            gap: 40px;
+        }
+
+        .panel {
+            background: var(--background);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 32px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.03); /* Level 1 approx */
+        }
+
+        h2 { margin-top: 0; font-size: 20px; font-weight: 500; color: var(--text-primary); margin-bottom: 24px; line-height: 28px; }
+        h3 { margin-top: 0; font-size: 16px; font-weight: 500; color: var(--text-primary); }
+
+        .form-group {
+            margin-bottom: 20px;
+            display: flex;
+            flex-direction: column;
+        }
+        .form-group label {
+            font-size: 12px;
+            font-weight: 500;
+            color: var(--text-secondary);
+            margin-bottom: 8px;
+            letter-spacing: 0.02em;
+        }
+        .form-group input {
+            background: var(--surface);
+            border: none;
+            border-bottom: 1px solid transparent;
+            color: var(--text-primary);
+            height: 40px;
+            padding: 0 16px;
+            border-radius: 4px 4px 0 0;
+            font-family: inherit;
+            font-size: 14px;
+            outline: none;
+            transition: all 0.2s;
+        }
+        .form-group input:focus { 
+            border-bottom: 1px solid var(--text-primary);
+            background: #E9E9E9;
+        }
+
+        .price-summary {
+            background: var(--surface);
+            border-radius: 8px;
+            padding: 20px;
+            margin-top: 24px;
+        }
+        .summary-row {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 12px;
+            font-size: 14px;
+            color: var(--text-secondary);
+        }
+        .summary-row.total {
+            border-top: 1px solid var(--border);
+            padding-top: 16px;
+            margin-top: 16px;
+            margin-bottom: 0;
+            font-size: 16px;
+            font-weight: 700;
+            color: var(--text-primary);
+        }
+
+        .btn-submit {
+            width: 100%;
+            height: 40px;
+            background: var(--primary);
+            color: #FFFFFF;
+            border: none;
+            border-radius: 9999px;
+            font-family: 'Roboto', sans-serif;
+            font-size: 14px;
+            font-weight: 500;
+            margin-top: 30px;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+        .btn-submit:hover { background: var(--primary-hover); }
+        
+        .car-info {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            margin-bottom: 24px;
+            padding-bottom: 24px;
+            border-bottom: 1px solid var(--border);
+        }
+        
+        .thumbnail {
+            width: 80px;
+            height: 45px;
+            background: #E5E5E5;
+            border-radius: 4px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            color: var(--text-secondary);
+        }
+
+        .badge {
+            background: var(--surface);
+            color: var(--text-primary);
+            padding: 4px 8px;
+            border-radius: 2px;
+            font-size: 12px;
+            font-weight: 500;
+        }
+        
+        .alert-error {
+            background: rgba(255, 0, 0, 0.1);
+            color: var(--primary);
+            padding: 12px 16px;
+            border-radius: 4px;
+            margin-bottom: 24px;
+            font-size: 14px;
+            font-weight: 500;
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <a href="/customer/dashboard" class="header-link"><span>←</span> Back</a>
+    </header>
+
+<div class="container">
+    
+    <div th:if="${param.error}" class="alert-error" th:text="${param.error}"></div>
+
+    <form action="/customer/book" method="POST">
+        <input type="hidden" name="carRegNo" th:value="${car.carRegNo}" />
+        <div class="checkout-grid">
+            
+            <!-- Left: User Details & Dates -->
+            <div class="panel">
+                <h2>Reservation Details</h2>
+                
+                <div class="form-group">
+                    <label>PICKUP & RETURN DATES</label>
+                    <input type="text" id="dateRange" name="dateRange" placeholder="Select dates from calendar" required readonly />
+                    <input type="hidden" id="startDate" name="startDate" />
+                    <input type="hidden" id="endDate" name="endDate" />
+                </div>
+
+                <div class="form-group" style="margin-top: 30px;">
+                    <label>FULL NAME</label>
+                    <input type="text" name="customerName" required placeholder="John Doe" />
+                </div>
+                
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px;">
+                    <div class="form-group">
+                        <label>PHONE NUMBER</label>
+                        <input type="tel" name="phoneNumber" required placeholder="+91 9876543210" />
+                    </div>
+                    <div class="form-group">
+                        <label>EMAIL ADDRESS</label>
+                        <input type="email" name="emailAddress" required placeholder="john@example.com" />
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label>DRIVER'S LICENSE NUMBER</label>
+                    <input type="text" name="licenseNumber" required placeholder="e.g. DL-1420110012345" />
+                </div>
+            </div>
+
+            <!-- Right: Price Summary -->
+            <div class="panel">
+                <h2>Order Summary</h2>
+                
+                <div class="car-info">
+                    <div class="thumbnail" th:text="${#strings.substring(car.make, 0, 1)}"></div>
+                    <div>
+                        <h3 th:text="${car.make + ' ' + car.model}" style="margin-bottom: 8px;">Vehicle Name</h3>
+                        <span class="badge" th:text="${car.transmission}">Transmission</span>
+                    </div>
+                </div>
+
+                <div class="price-summary">
+                    <div class="summary-row">
+                        <span>Daily Rate</span>
+                        <span>₹<span id="baseRate" th:text="${car.pricePerDay}"></span> / day</span>
+                    </div>
+                    <div class="summary-row">
+                        <span>Rental Duration</span>
+                        <span id="daysCount">0 Days</span>
+                    </div>
+                    <div class="summary-row" id="peakSurchargeRow" style="display: none; color: #FB8C00;">
+                        <span>Peak Surcharge (20%)</span>
+                        <span id="peakAmount">₹0</span>
+                    </div>
+                    <div class="summary-row">
+                        <span>Refundable Deposit</span>
+                        <span>₹3000</span>
+                    </div>
+                    <div class="summary-row total">
+                        <span>Total Payable</span>
+                        <span id="totalPayable">₹0</span>
+                    </div>
+                </div>
+
+                <button type="submit" class="btn-submit">Confirm Reservation</button>
+            </div>
+            
+        </div>
+    </form>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
+<script th:inline="javascript">
+    /*<![CDATA[*/
+    var unavailableDates = /*[[${unavailableDates}]]*/ [];
+    var baseRate = /*[[${car.pricePerDay}]]*/ 0;
+    /*]]>*/
+
+    // Initialize Flatpickr Calendar (removed dark mode theme)
+    flatpickr("#dateRange", {
+        mode: "range",
+        minDate: "today",
+        disable: unavailableDates,
+        dateFormat: "Y-m-d",
+        onChange: function(selectedDates, dateStr, instance) {
+            if (selectedDates.length === 2) {
+                const startStr = instance.formatDate(selectedDates[0], "Y-m-d");
+                const endStr = instance.formatDate(selectedDates[1], "Y-m-d");
+                document.getElementById('startDate').value = startStr;
+                document.getElementById('endDate').value = endStr;
+                calculatePrice(selectedDates[0], selectedDates[1]);
+            } else {
+                document.getElementById('daysCount').innerText = "0 Days";
+                document.getElementById('totalPayable').innerText = "₹0";
+                document.getElementById('peakSurchargeRow').style.display = 'none';
+            }
+        }
+    });
+
+    function calculatePrice(start, end) {
+        const diffTime = Math.abs(end - start);
+        let diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
+        if (diffDays === 0) diffDays = 1;
+        
+        document.getElementById('daysCount').innerText = diffDays + (diffDays > 1 ? " Days" : " Day");
+
+        const isPeak = (start.getMonth() === 11 || start.getMonth() === 0 || end.getMonth() === 11 || end.getMonth() === 0);
+        
+        let dailyRate = baseRate;
+        let surchargeAmount = 0;
+        
+        if (isPeak) {
+            dailyRate = baseRate * 1.20;
+            surchargeAmount = (baseRate * 0.20) * diffDays;
+            document.getElementById('peakSurchargeRow').style.display = 'flex';
+            document.getElementById('peakAmount').innerText = "₹" + surchargeAmount.toFixed(0);
+        } else {
+            document.getElementById('peakSurchargeRow').style.display = 'none';
+        }
+
+        const rentalCost = dailyRate * diffDays;
+        const deposit = 3000;
+        const total = rentalCost + deposit;
+
+        document.getElementById('totalPayable').innerText = "₹" + total.toFixed(0);
+    }
+</script>
+
+</body>
+</html>

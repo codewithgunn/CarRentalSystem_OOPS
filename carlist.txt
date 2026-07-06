@@ -1,0 +1,11 @@
+GA-03-K-1234,Maruti,Swift,Manual,1200.0,true
+GA-03-K-5678,Maruti,Swift,Manual,1200.0,false
+GA-07-Z-9999,Hyundai,i20,Automatic,1600.0,false
+GA-01-A-4422,Maruti,Dzire,Manual,1500.0,true
+GA-02-B-8811,Honda,Amaze,Automatic,1800.0,true
+GA-03-F-5566,Hyundai,Creta,Automatic,3200.0,true
+GA-08-X-1122,Mahindra,Thar,Automatic,3500.0,true
+GA-08-X-3344,Mahindra,Thar,Automatic,3500.0,true
+GA-03-H-4455,Maruti,Ertiga,Manual,2500.0,true
+GA-01-L-7788,Toyota,Innova Crysta,Automatic,4200.0,true
+GA-07-C-0007,BMW,3 Series,Automatic,7500.0,true
